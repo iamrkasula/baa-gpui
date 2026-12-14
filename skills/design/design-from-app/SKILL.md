@@ -81,7 +81,7 @@ and weight.
 Call the Skill tool with `design-kit` and build the tokens, the parts, the
 window chrome, and the gallery from `design/KIT.md`. Then build the main
 screenshot's screen from kit parts only, with the same data and the same
-window size (`SIZE=<w>x<h> tools/snap.sh`).
+window size (`SIZE=<w>x<h> cargo xtask snap`).
 
 Check: a snapshot of that screen has the same size in pixels as the
 reference.
@@ -89,7 +89,7 @@ reference.
 ## 6. Compare until it matches
 
 ```bash
-swift "${CLAUDE_SKILL_DIR}/scripts/compare.swift" design/reference/main.png /tmp/<App>-shots/<page>-light.png /tmp/<App>-compare
+swift "${CLAUDE_SKILL_DIR}/scripts/compare.swift" design/reference/main.png $(cargo xtask snap-dir)/<page>-light.png /tmp/<App>-compare
 swift "${CLAUDE_SKILL_DIR}/scripts/compare.swift" ... /tmp/<App>-compare-sidebar 0 0 220 300
 ```
 

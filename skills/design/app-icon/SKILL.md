@@ -1,7 +1,7 @@
 ---
 name: app-icon
 description: Liquid Glass macOS app icon made as an Icon Composer file (Icon/AppIcon.icon, JSON plus SVG layers), compiled with actool, and reviewed in every look with ictool. Use when the user wants an app icon, a better icon, or a Dock icon.
-allowed-tools: Bash(tools/make_icon.sh) Bash(tools/icon_review.sh) Bash(./build.sh *) Read Edit Write
+allowed-tools: Bash(cargo xtask icons) Bash(cargo xtask icon-review) Bash(cargo xtask build *) Read Edit Write
 ---
 
 # App icon
@@ -11,14 +11,14 @@ with `icon.json` and SVG layers in `Assets/`. You write both by hand.
 macOS adds the glass, the highlights, the shadow, the mask, and the dark,
 tinted, and clear looks. You never draw those yourself.
 
-- `tools/make_icon.sh` compiles it with `actool` into `Resources/Assets.car`
-  and `Resources/AppIcon.icns`. `build.sh` runs it when the icon changed.
-- `tools/icon_review.sh` renders it with `ictool` (Icon Composer's command
+- `cargo xtask icons` compiles it with `actool` into `Resources/Assets.car`
+  and `Resources/AppIcon.icns`. `cargo xtask build` runs it when the icon changed.
+- `cargo xtask icon-review` renders it with `ictool` (Icon Composer's command
   line tool, inside Xcode) into one contact sheet you read.
 
-Older app without these files: copy `Icon/`, `tools/make_icon.sh`,
-`tools/icon_review.sh`, and `tools/icon_sheet.swift` from the
-`new-gpui-app` template, the icon block of its `build.sh`, and
+Older app without these files: copy `Icon/`, `cargo xtask icons`,
+`cargo xtask icon-review`, and `tools/icon_sheet.swift` from the
+`new-gpui-app` template, the icon block of its `cargo xtask build`, and
 `CFBundleIconName` = `AppIcon` from its `Info.plist.in`.
 
 Other cases: [more-cases.md](more-cases.md).
@@ -98,7 +98,7 @@ Icon/AppIcon.icon/
 3. Compile:
 
    ```bash
-   tools/make_icon.sh
+   cargo xtask icons
    # wrote Resources/Assets.car and Resources/AppIcon.icns
    ```
 
@@ -107,7 +107,7 @@ Icon/AppIcon.icon/
 4. Review every look:
 
    ```bash
-   tools/icon_review.sh
+   cargo xtask icon-review
    # wrote /tmp/<AppName>-icon.png
    ```
 
@@ -121,7 +121,7 @@ Icon/AppIcon.icon/
 6. Install and look at the Dock:
 
    ```bash
-   ./build.sh --open
+   cargo xtask build --open
    ```
 
    If the Dock still shows the old icon, macOS cached it. Run
@@ -129,7 +129,7 @@ Icon/AppIcon.icon/
    resort, `killall Dock`.
 
 The user can fine-tune the file by hand in Icon Composer:
-`open -a "Icon Composer" Icon/AppIcon.icon`. Run `tools/make_icon.sh`
+`open -a "Icon Composer" Icon/AppIcon.icon`. Run `cargo xtask icons`
 after they save.
 
 ## Gotchas
@@ -145,6 +145,6 @@ after they save.
   `Assets.car` in `Contents/Resources`. `AppIcon.icns` covers older Finder
   views and macOS 15.
 
-Done when `tools/make_icon.sh` succeeds, the contact sheet shows a clear
+Done when `cargo xtask icons` succeeds, the contact sheet shows a clear
 glyph in all four looks and at 16 pt, the icon uses no SF Symbol, and the
 Dock shows the new icon.

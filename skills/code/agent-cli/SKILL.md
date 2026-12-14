@@ -53,7 +53,7 @@ Check: every M1 story has its commands, and each command is marked.
 It copies `src/agent/` (table, socket, CLI, MCP, example commands),
 replaces `src/main.rs` so the binary runs a command when one follows its
 name, starts the socket in `app::run` right after the model global, adds
-`async-channel` to `Cargo.toml`, and makes `build.sh` link
+`async-channel` to `Cargo.toml`, and makes `cargo xtask build` link
 `~/.local/bin/<cli-name>`. Apps not made from the template: do the same
 by hand, following the script.
 
@@ -88,11 +88,11 @@ Check: `<cli-name> help` lists every command from step 1, and
 ## 4. Build and install
 
 ```bash
-./build.sh
+cargo xtask build
 <cli-name> help
 ```
 
-`build.sh` installs the app and links `~/.local/bin/<cli-name>` to the
+`cargo xtask build` installs the app and links `~/.local/bin/<cli-name>` to the
 binary inside it, so the CLI always matches the app. If the shell cannot
 find it, add `~/.local/bin` to `PATH` in `~/.zshrc`.
 
@@ -106,11 +106,11 @@ Check: `<cli-name> --version` prints the app's version.
 
 It starts a test copy of the app on a temporary database, checks help,
 JSON output, error codes, every read command, and the MCP tool list, then
-quits the test copy. Before `./build.sh`, pass the debug binary instead:
+quits the test copy. Before `cargo xtask build`, pass the debug binary instead:
 `check-agent-cli.sh "$CARGO_TARGET_DIR/debug/<App>"`.
 
 Then run each write command once by hand, with
-`APP_STORE=/tmp/<App>-test.store`, and look at the window (`tools/drive.sh`
+`APP_STORE=/tmp/<App>-test.store`, and look at the window (`cargo xtask drive`
 screenshot, or the window itself): the change shows without a reload.
 
 Check: the script prints `PASS agent CLI`.

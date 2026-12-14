@@ -14,6 +14,8 @@ use std::process::{Command, Stdio};
 /// The app's name and bundle id. new-app.sh fills them in.
 pub const NAME: &str = "__APP_NAME__";
 pub const BUNDLE_ID: &str = "__BUNDLE_ID__";
+/// The agent CLI's binary name, once the agent-cli skill adds one.
+pub const CLI: Option<&str> = None;
 
 const HELP: &str = "\
 cargo xtask <command>
@@ -89,10 +91,15 @@ pub fn remove_store(path: &Path) {
 
 /// Builds the app binary and returns its path. Prints warnings and errors.
 pub fn cargo_build(release: bool, features: &[&str]) -> Result<PathBuf> {
+    cargo_build_bin(NAME, release, features)
+}
+
+/// Builds one binary of the app's package and returns its path.
+pub fn cargo_build_bin(bin: &str, release: bool, features: &[&str]) -> Result<PathBuf> {
     let mut command = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
     command
         .current_dir(repo())
-        .args(["build", "--message-format=json-render-diagnostics", "--bin", NAME, "--package"])
+        .args(["build", "--message-format=json-render-diagnostics", "--bin", bin, "--package"])
         .arg(crate_name())
         .stderr(Stdio::inherit())
         .stdout(Stdio::piped());
@@ -109,7 +116,7 @@ pub fn cargo_build(release: bool, features: &[&str]) -> Result<PathBuf> {
     let mut executable = None;
     for line in String::from_utf8_lossy(&output.stdout).lines() {
         let Ok(message) = serde_json::from_str::<serde_json::Value>(line) else { continue };
-        if message["reason"] == "compiler-artifact" && message["target"]["name"] == NAME {
+        if message["reason"] == "compiler-artifact" && message["target"]["name"] == bin {
             if let Some(path) = message["executable"].as_str() {
                 executable = Some(PathBuf::from(path));
             }
@@ -133,6 +140,6 @@ fn selftest() -> Result<i32> {
     let store = temp("self.sqlite");
     remove_store(&store);
     let bin = cargo_build(false, &[])?;
-    let status = Command::new(bin).env("APP_STORE", &store).arg("--selftest").status()?;
+    let status = Command::new(bin).env("APP_STORE", &store).env("APP_SEED", "1").arg("--selftest").status()?;
     Ok(status.code().unwrap_or(1))
 }

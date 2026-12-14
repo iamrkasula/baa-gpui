@@ -286,7 +286,7 @@ and the system's.
 
 `src/kit/gallery.rs` shows every part in every state. `run` opens it
 instead of the main window when `APP_KIT_GALLERY=1` is set, and `--pages`
-prints a `gallery` page, so `tools/snap.sh` captures it in light and dark.
+prints a `gallery` page, so `cargo xtask snap` captures it in light and dark.
 
 ```rust
 pub struct KitGallery;

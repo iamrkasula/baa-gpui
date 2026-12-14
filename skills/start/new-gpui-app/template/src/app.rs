@@ -120,7 +120,7 @@ pub fn model(cx: &App) -> Entity<AppModel> {
 
 /// Opens the database and the main window. `main.rs` calls this.
 pub fn run() {
-    // tools/snap.sh asks which pages and Settings tabs to capture.
+    // cargo xtask snap asks which pages and Settings tabs to capture.
     if std::env::args().any(|arg| arg == "--pages") {
         for page in Page::ALL {
             println!("page\t{}\t{}\tsidebar", page.id(), page.title());

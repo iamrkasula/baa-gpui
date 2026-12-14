@@ -1,12 +1,12 @@
 //! The spacing scale. Every padding, gap, and size sits on a 4 px grid.
 //!   APP_GRID=1 __APP_NAME__          draw the 8 px grid, area insets, and probes over the window
 //!   APP_LAYOUT=<dir> __APP_NAME__    write <dir>/<window>.json with every probe after each frame
-//! tools/snap.sh copies those files next to each PNG; `cargo run --bin
+//! cargo xtask snap copies those files next to each PNG; `cargo xtask
 //! check-layout` checks them.
 //!
 //! GPUI's own spacing helpers already sit on this grid: `p_1` is 4 px, `gap_2`
 //! is 8 px, `p_4` is 16 px. The half steps (`p_0p5`, `gap_1p5`) are 2 and 6 px:
-//! tools/grid-lint.sh flags them. Use these names in views, so a change to the
+//! cargo xtask grid-lint flags them. Use these names in views, so a change to the
 //! scale is one edit.
 use gpui_kit::*;
 use std::cell::RefCell;

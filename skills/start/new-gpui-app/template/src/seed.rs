@@ -9,7 +9,7 @@ pub fn insert_if_requested(store: &Store) {
         return;
     }
     if !is_overridden() {
-        eprintln!("APP_SEED ignored: APP_STORE must be a file in /tmp");
+        eprintln!("APP_SEED ignored: APP_STORE must be set");
         return;
     }
     if store.count().unwrap_or(1) > 0 {

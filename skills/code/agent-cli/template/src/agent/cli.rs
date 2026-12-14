@@ -2,15 +2,6 @@
 use super::{AgentError, Args, CLI_NAME, Kind, Spec, commands::SPECS, spec};
 use serde_json::{Value, json};
 
-/// Whether the arguments are a CLI command, not app flags (`--selftest`) or a file to open.
-pub fn is_command(args: &[String]) -> bool {
-    match args.first().map(String::as_str) {
-        None => false,
-        Some("help" | "mcp" | "--help" | "-h" | "--version") => true,
-        Some(first) => !first.starts_with('-') && !std::path::Path::new(first).exists(),
-    }
-}
-
 /// Runs the CLI and returns the exit code.
 pub fn main(args: Vec<String>) -> i32 {
     let json = args.iter().any(|arg| arg == "--json");
@@ -65,6 +56,8 @@ fn run(args: Vec<String>) -> Result<Option<Value>, AgentError> {
             super::mcp::serve();
             return Ok(None);
         }
+        // Quits a test copy (APP_STORE set). For check-agent-cli.sh; not in help.
+        Some("__quit") => return super::socket::send("__quit", &Args::new(), false).map(|_| None),
         _ => {}
     }
     let (spec, rest) = find_spec(&args)?;

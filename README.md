@@ -35,15 +35,15 @@ picks the next skill.
 What the template gives you on day one:
 
 - One cargo package: the app as a library, a thin `main.rs`, and a
-  `.app` bundle built, signed, and installed by `./build.sh`.
+  `.app` bundle built, signed, and installed by `cargo xtask build`.
 - `AppModel` with actions, key bindings, and menus; a sidebar window and a
   Settings window built from GPUI Kit; SQLite with migrations.
 - `cargo test` with `#[gpui_kit::test]`: the real views in a headless
   window, with clicks, keys, and typing.
-- `tools/snap.sh`: every page and Settings tab, light and dark, through
+- `cargo xtask snap`: every page and Settings tab, light and dark, through
   the GPUI Kit driver. No Screen Recording permission; the app stays in
   the background.
-- `tools/drive.sh`: click, type, and screenshot the running app from a
+- `cargo xtask drive`: click, type, and screenshot the running app from a
   script.
 - A 4 px grid with a lint and a layout check that measures real bounds.
 - An Icon Composer app icon, compiled with `actool`.

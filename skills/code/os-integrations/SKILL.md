@@ -1,15 +1,37 @@
 ---
 name: os-integrations
-description: Deep macOS integrations for a Rust and GPUI app, such as global hotkeys, menu bar items, floating panels, window control with Accessibility, screen capture and recording, clipboard, URL schemes, login items, a CLI, and the permissions each one needs, through GPUI and objc2 crates. Use when an app must reach outside its own window or control other apps.
+description: OS integrations for a Rust and GPUI app on macOS, Windows, and Linux, such as global hotkeys, menu bar and tray items, floating panels, window control, screen capture, clipboard, URL schemes, login items, notifications, a CLI, and the permission each one needs, through GPUI and cross-platform crates. Use when an app must reach outside its own window or control other apps.
 ---
 
-# macOS integrations
+# OS integrations
 
-A Mac app is a set of entry points around the system, not one window. This
-skill picks the API for each entry point and the permission it costs.
-Code for every row is in [recipes.md](recipes.md).
+A desktop app is a set of entry points around the system, not one window.
+This skill picks the API for each entry point, on each platform, and the
+permission it costs. Start from the cross-platform table: one crate for
+all three platforms beats three platform APIs.
 
-## Pick the API
+- macOS code for every row: [recipes.md](recipes.md).
+- Windows and Linux APIs, limits, and gotchas: [windows-linux.md](windows-linux.md).
+
+## Cross-platform first
+
+| Want | One API for macOS, Windows, Linux |
+| --- | --- |
+| Open a link, a file, or reveal a file | `cx.open_url`, `cx.open_with_system`, `cx.reveal_path` (GPUI) |
+| File open and save dialogs | `cx.prompt_for_paths`, `cx.prompt_for_new_path` (GPUI) |
+| Clipboard text | `cx.write_to_clipboard`, `cx.read_from_clipboard` (GPUI) |
+| Links from scripts (`<app>://`) | `Application::on_open_urls` (GPUI); registration differs: see each platform |
+| Global shortcut | `global-hotkey` (on Linux, X11 only: see windows-linux.md) |
+| Menu bar item or tray icon | `tray-icon` |
+| Notifications | `notify-rust` |
+| Launch at login | `auto-launch` (on macOS, prefer `SMAppService` below) |
+| Keep the computer awake | `keepawake` |
+| System stats | `sysinfo` |
+| Screenshot of a screen or window | `xcap`. For a live stream: `cx.screen_capture_sources()` with GPUI's `screen-capture` feature (add `gpui = { version = "=0.3.0", features = ["screen-capture"] }` next to `gpui-kit`) |
+| Agent or script reads and changes data | The app binary as a CLI (`agent-cli` skill) |
+| Light, dark changed | `window.observe_window_appearance` (GPUI) |
+
+## macOS
 
 GPUI covers windows, menus, the Dock, the clipboard, URLs, and file dialogs.
 The rest goes through small crates or `objc2` bindings to Apple's
@@ -47,6 +69,11 @@ Prefer the row with no permission when two rows solve the same job.
 
 ## Permissions
 
+macOS asks for most of them. Windows asks for almost none (UAC only for
+admin work, which a desktop app avoids). Linux on Wayland blocks some jobs
+outright: global key capture, reading other windows, moving them. Design so
+the app still works without the integration.
+
 - Ask at the moment of use. Explain in one line what breaks without it.
   The exception: an app whose core job needs the permission (a window
   manager needs Accessibility) shows its permissions page on first launch.
@@ -74,7 +101,7 @@ Prefer the row with no permission when two rows solve the same job.
   read-only and opens the app's URLs. Skip them until the brief asks.
 - Badge the Dock icon only with a count of unread notifications.
 
-## Signing keeps grants
+## Signing keeps grants (macOS)
 
 macOS stores Accessibility and Screen Recording grants per code signature
 and path. To keep them across rebuilds:

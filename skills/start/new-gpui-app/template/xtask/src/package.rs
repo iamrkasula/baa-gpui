@@ -4,7 +4,7 @@
 //!           certificate when you have one, else ad hoc
 //!   Windows %LOCALAPPDATA%\Programs\__APP_NAME__\__APP_NAME__.exe and a Start menu shortcut
 //!   Linux   ~/.local/bin/__APP_NAME__, a .desktop entry, and the icon
-use crate::{NAME, cargo_build, icons, repo};
+use crate::{CLI, NAME, cargo_build, cargo_build_bin, icons};
 use anyhow::Result;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -17,6 +17,12 @@ pub fn run(args: &[String]) -> Result<i32> {
     }
     let bin = cargo_build(release, &[])?;
     let installed = install(&bin)?;
+    if let Some(cli) = CLI {
+        // "agent-cli" in target/: macOS and Windows ignore case, so "tasks"
+        // would overwrite "Tasks". Installed under the CLI's own name.
+        let cli_bin = cargo_build_bin("agent-cli", release, &[])?;
+        install_cli(cli, &cli_bin, &installed)?;
+    }
     if open {
         relaunch(&installed)?;
     }
@@ -35,10 +41,10 @@ fn install(bin: &Path) -> Result<PathBuf> {
     std::fs::create_dir_all(app.join("Contents/Resources"))?;
     std::fs::copy(bin, app.join("Contents/MacOS").join(NAME))?;
     let build = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() / 60;
-    let plist = std::fs::read_to_string(repo().join("Info.plist.in"))?.replace("__BUILD__", &build.to_string());
+    let plist = std::fs::read_to_string(crate::repo().join("Info.plist.in"))?.replace("__BUILD__", &build.to_string());
     std::fs::write(app.join("Contents/Info.plist"), plist)?;
     for file in ["Assets.car", "AppIcon.icns"] {
-        let from = repo().join("Resources").join(file);
+        let from = crate::repo().join("Resources").join(file);
         if from.exists() {
             std::fs::copy(from, app.join("Contents/Resources").join(file))?;
         }
@@ -99,7 +105,7 @@ fn install(bin: &Path) -> Result<PathBuf> {
     // Replace, not overwrite: a running copy keeps its old file.
     let _ = std::fs::remove_file(&exe);
     std::fs::copy(bin, &exe)?;
-    let icon = repo().join("Resources/AppIcon.png");
+    let icon = crate::repo().join("Resources/AppIcon.png");
     if icon.exists() {
         std::fs::copy(icon, icons.join(format!("{BUNDLE_ID}.png")))?;
     }
@@ -113,6 +119,48 @@ fn install(bin: &Path) -> Result<PathBuf> {
     let _ = Command::new("update-desktop-database").arg(&apps).stderr(Stdio::null()).status();
     println!("installed {} and {BUNDLE_ID}.desktop", exe.display());
     Ok(exe)
+}
+
+/// The agent CLI goes next to the app binary (it starts the app from there),
+/// and onto PATH.
+#[cfg(target_os = "macos")]
+fn install_cli(cli: &str, bin: &Path, app: &Path) -> Result<()> {
+    let inside = app.join("Contents/MacOS/agent-cli");
+    std::fs::copy(bin, &inside)?;
+    // Copying into the bundle changed it: sign again.
+    let identity = std::env::var("SIGN_IDENTITY").ok().filter(|id| !id.is_empty()).or_else(development_identity).unwrap_or_else(|| "-".into());
+    Command::new("codesign").args(["--force", "--sign", &identity]).arg(app).stderr(Stdio::null()).status()?;
+    let link = home().join(".local/bin").join(cli);
+    std::fs::create_dir_all(link.parent().unwrap())?;
+    let _ = std::fs::remove_file(&link);
+    std::os::unix::fs::symlink(&inside, &link)?;
+    println!("installed the CLI: {} (make sure ~/.local/bin is on PATH)", link.display());
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn install_cli(cli: &str, bin: &Path, exe: &Path) -> Result<()> {
+    let target = exe.with_file_name(cli);
+    let _ = std::fs::remove_file(&target);
+    std::fs::copy(bin, &target)?;
+    println!("installed the CLI: {} (make sure ~/.local/bin is on PATH)", target.display());
+    Ok(())
+}
+
+#[cfg(target_os = "windows")]
+fn install_cli(cli: &str, bin: &Path, exe: &Path) -> Result<()> {
+    // Its own folder: Windows ignores case, so tasks.exe would be Tasks.exe.
+    let folder = exe.parent().expect("the app has a folder").join("bin");
+    std::fs::create_dir_all(&folder)?;
+    std::fs::copy(bin, folder.join(format!("{cli}.exe")))?;
+    // Put that folder on the user's PATH once, so `<cli>` works in new terminals.
+    let script = format!(
+        "$p = [Environment]::GetEnvironmentVariable('Path', 'User'); if (-not ($p -split ';' -contains '{0}')) {{ [Environment]::SetEnvironmentVariable('Path', ($p.TrimEnd(';') + ';{0}'), 'User') }}",
+        folder.display()
+    );
+    let _ = Command::new("powershell").args(["-NoProfile", "-Command", &script]).status();
+    println!("installed the CLI: {} (on PATH in new terminals)", folder.join(format!("{cli}.exe")).display());
+    Ok(())
 }
 
 /// Quits the running copy and opens the new one, detached from this terminal.

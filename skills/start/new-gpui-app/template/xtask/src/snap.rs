@@ -40,7 +40,7 @@ pub fn run() -> Result<i32> {
         let result = driver
             .send(&format!("click label:\"{title}\" within={within}"))
             .and_then(|_| driver.send("wait 400"))
-            .and_then(|_| driver.send(&format!("screenshot {}", png.display())));
+            .and_then(|_| screenshot(driver, &png));
         match result {
             Ok(_) => {
                 copy_layout(&layout, window, &shots.join(format!("{file}-layout.json")));
@@ -60,8 +60,18 @@ pub fn run() -> Result<i32> {
         }
     }
     if wanted("settings") {
-        driver.send(if cfg!(target_os = "macos") { "key cmd-," } else { "key ctrl-," })?;
-        driver.send("target Settings")?;
+        // The driver reads `secondary` as Command on macOS, Control elsewhere.
+        driver.send("key secondary-,")?;
+        // The window opens a moment later, later still on Windows.
+        let mut opened = Err(anyhow::anyhow!("Settings did not open"));
+        for _ in 0..30 {
+            opened = driver.send("target Settings");
+            if opened.is_ok() {
+                break;
+            }
+            driver.send("wait 100")?;
+        }
+        opened?;
         driver.send("resize 560 420")?;
         for mode in ["light", "dark"] {
             driver.send(&format!("appearance {mode}"))?;
@@ -73,6 +83,27 @@ pub fn run() -> Result<i32> {
     driver.quit();
     println!("SNAPSHOT done {}", shots.display());
     Ok(if failures == 0 { 0 } else { 1 })
+}
+
+/// The driver renders offscreen on macOS and Windows. GPUI on Linux cannot
+/// yet (render_to_image), so there the app runs on X11 and ImageMagick's
+/// `import` captures its window, which xdotool finds by process id.
+fn screenshot(driver: &mut Driver, png: &Path) -> Result<()> {
+    let reply = driver.raw(&format!("screenshot {}", png.display()))?;
+    if reply.contains("\"ok\":true") {
+        return Ok(());
+    }
+    if !(cfg!(target_os = "linux") && reply.contains("not implemented")) {
+        anyhow::bail!("screenshot: {reply}");
+    }
+    driver.send("wait 200")?;
+    let search = Command::new("xdotool").args(["search", "--onlyvisible", "--pid", &driver.pid().to_string()]).output();
+    let Ok(search) = search else { anyhow::bail!("Linux snapshots need xdotool and ImageMagick: sudo apt-get install xdotool imagemagick") };
+    let window = String::from_utf8_lossy(&search.stdout).lines().last().unwrap_or_default().trim().to_string();
+    anyhow::ensure!(!window.is_empty(), "no visible X11 window for the app");
+    let status = Command::new("import").args(["-window", &window]).arg(png).status()?;
+    anyhow::ensure!(status.success(), "import failed");
+    Ok(())
 }
 
 fn copy_layout(layout: &Path, window: &str, to: &Path) {

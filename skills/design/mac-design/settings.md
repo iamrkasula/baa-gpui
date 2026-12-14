@@ -45,7 +45,7 @@ with a sidebar instead of tabs. Order:
 | Advanced | Data folder, export, reset, debug options |
 
 The tab names come from `SettingsTab`. `--pages` lists every case, so
-`tools/snap.sh` walks through them.
+`cargo xtask snap` walks through them.
 
 ## Rows
 
@@ -88,7 +88,7 @@ presses Tab to start.
 
 ## Check
 
-`tools/snap.sh` writes `settings-<tab>-light.png` and `-dark.png` for every
+`cargo xtask snap` writes `settings-<tab>-light.png` and `-dark.png` for every
 tab. In each one:
 
 - No control has a focus ring or selected text.

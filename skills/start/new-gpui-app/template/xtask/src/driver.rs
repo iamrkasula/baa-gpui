@@ -33,6 +33,10 @@ impl Driver {
         for (key, value) in env {
             command.env(key, value);
         }
+        // Linux: X11, where snap can capture the window (see snap.rs).
+        if cfg!(target_os = "linux") {
+            command.env_remove("WAYLAND_DISPLAY");
+        }
         let mut child = command.spawn().with_context(|| format!("start {}", bin.display()))?;
         let input = child.stdin.take().context("app stdin")?;
         let output = BufReader::new(child.stdout.take().context("app stdout")?);
@@ -68,6 +72,10 @@ impl Driver {
         }
     }
 
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
     pub fn quit(mut self) {
         let _ = self.raw("quit");
         let _ = self.child.wait();
@@ -85,7 +93,7 @@ pub fn cli(args: &[String]) -> Result<i32> {
                  cargo xtask drive 'screenshot <png>'\n\
                  cargo xtask drive stop\n\
                  Commands: windows, target <title>, find <selector>, click <target>, type <text>,\n\
-                 key cmd-n (ctrl-n on Windows and Linux), scroll <target> 0 -200, drag, resize W H, appearance light|dark,\n\
+                 key secondary-n (cmd on macOS, ctrl elsewhere), scroll <target> 0 -200, drag, resize W H, appearance light|dark,\n\
                  screenshot <png>, record start <mp4>|stop, wait <ms>, frame [n], quit.\n\
                  Selectors: id:<id> label:<text> role:<role> within=<id> nth=<n>."
             );

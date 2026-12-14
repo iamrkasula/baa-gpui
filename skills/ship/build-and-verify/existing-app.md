@@ -5,11 +5,11 @@ order, each in its own commit.
 
 | Template | What to find or add |
 | --- | --- |
-| `tools/env.sh` | The binary name, and a `CARGO_TARGET_DIR` outside synced folders. |
-| `./build.sh` | Any script that builds `--release`, wraps the binary in `<App>.app` with an `Info.plist`, and signs it. `cargo bundle` works too; keep one way. |
+| `cargo xtask` | Copy `xtask/` and `.cargo/config.toml` from the template and set `NAME` and `BUNDLE_ID` in `xtask/src/main.rs`. Add `xtask` to the workspace members. |
+| `cargo xtask build` | Builds `--release` and installs per platform: `<App>.app` with an `Info.plist`, signed (macOS); the `.exe` and a Start menu entry (Windows); the binary and a `.desktop` entry (Linux). |
 | `cargo test` | Logic in a module without GPUI types, with `#[test]`s. Views tested with `#[gpui::test]` (plain GPUI) or `#[gpui_kit::test]`. |
-| `tools/snap.sh` | Needs the GPUI Kit driver. On plain GPUI, see below. |
-| `APP_STORE` | One environment variable that moves every file the app writes to `/tmp`. Add it first: no test may touch real data. |
+| `cargo xtask snap` | Needs the GPUI Kit driver. On plain GPUI, see below. |
+| `APP_STORE` | One environment variable that moves every file the app writes to a temp folder. Add it first: no test may touch real data. |
 | `APP_SEED=1` | A function that fills an empty test store. |
 | `--pages` | Prints one line per page (`page<TAB>id<TAB>title<TAB>container-id`). |
 

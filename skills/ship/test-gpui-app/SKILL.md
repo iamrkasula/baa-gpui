@@ -1,6 +1,6 @@
 ---
 name: test-gpui-app
-description: Test a Rust and GPUI macOS app at four levels, from unit tests and headless UI tests with #[gpui_kit::test] to an in-app self-test and the GPUI Kit driver that clicks, types, and screenshots the running app. Use when adding logic, fixing a bug, before a release, or when the user asks for tests, end-to-end checks, or "make sure it works".
+description: Test a Rust and GPUI desktop app (macOS, Windows, Linux) at four levels, from unit tests and headless UI tests with #[gpui_kit::test] to an in-app self-test and the GPUI Kit driver that clicks, types, and screenshots the running app. Use when adding logic, fixing a bug, before a release, or when the user asks for tests, end-to-end checks, or "make sure it works".
 ---
 
 # Test a GPUI app
@@ -13,7 +13,7 @@ can prove its acceptance criteria. A bug fix starts with a test that fails.
 | Unit tests (`#[test]` in `core.rs`, `db.rs`) | Rules, parsing, queries | Milliseconds |
 | UI tests (`#[gpui_kit::test]` in `tests/`) | The model and real views: clicks, keys, typing, focus | Milliseconds |
 | Self-test (`--selftest`) | The real app on a real file: menus, windows, the store on disk | Seconds |
-| Driver (`tools/drive.sh`) and computer use | The running app as a person sees it; other apps, permissions | Seconds to minutes |
+| Driver (`cargo xtask drive`) and computer use | The running app as a person sees it; other apps, permissions | Seconds to minutes |
 
 Snapshots (`build-and-verify` skill) prove how it looks. This skill proves
 how it behaves.
@@ -49,6 +49,7 @@ and act through the UI.
 ```rust
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt as _;
+use tasks::shortcut;                           // the app crate: cmd- on macOS, ctrl- elsewhere
 
 #[gpui_kit::test]
 fn clicking_a_row_selects_it(cx: &mut TestAppContext) {
@@ -60,7 +61,7 @@ fn clicking_a_row_selects_it(cx: &mut TestAppContext) {
     cx.update(|window, cx| {
         window.render_frame(cx);
         window.click("item-3", cx);            // by ElementId
-        window.press("cmd-backspace", cx);     // a key binding
+        window.press(shortcut!("d"), cx);      // a key binding: cmd-d or ctrl-d
     });
     model.read_with(cx, |model, _| assert!(model.items().iter().all(|i| i.id != 3)));
 }
@@ -94,10 +95,10 @@ Tests and the driver find elements through GPUI Kit's observation:
 ## 3. Self-test
 
 A launch flag that runs the same model methods the UI calls, on a real
-file in `/tmp`, prints PASS or FAIL per step, and exits 0 or 1:
+file in the temp folder, prints PASS or FAIL per step, and exits 0 or 1:
 
 ```bash
-tools/selftest.sh
+cargo xtask selftest
 # PASS New Item adds one item
 # PASS the edit waits for Write Changes
 # SELFTEST PASS 11 checks
@@ -105,7 +106,7 @@ tools/selftest.sh
 
 Use it for what UI tests cannot reach: the store on disk, migrations from
 an old file, triggers and constraints, the seed data. Always point it at
-`/tmp`. Never at the user's data.
+the temp folder. Never at the user's data.
 
 Checks worth adding:
 
@@ -124,24 +125,35 @@ It never moves the pointer or takes the foreground. Build with the
 `GPUI_KIT_DRIVER` is set.
 
 ```bash
-tools/drive.sh start                       # fresh /tmp store with seed data
-tools/drive.sh 'find role:button'          # what is on screen, with bounds
-tools/drive.sh 'click label:"New Item"'
-tools/drive.sh 'type Buy milk'
-tools/drive.sh 'key cmd-s'
-tools/drive.sh 'click 650 205'             # window points, for cells and canvas
-tools/drive.sh 'record start /tmp/flow.mp4'   # needs ffmpeg
-tools/drive.sh 'screenshot /tmp/after.png'
-tools/drive.sh stop
+cargo xtask drive start                       # fresh temp store with seed data
+cargo xtask drive 'find role:button'          # what is on screen, with bounds
+cargo xtask drive 'click label:"New Item"'
+cargo xtask drive 'type Buy milk'
+cargo xtask drive 'key cmd-s'                 # ctrl-s on Windows and Linux
+cargo xtask drive 'click 650 205'             # window points, for cells and canvas
+cargo xtask drive 'record start flow.mp4'     # needs ffmpeg
+cargo xtask drive 'screenshot after.png'
+cargo xtask drive stop
 ```
 
 Selectors: `id:save`, `label:Save`, `role:button`, `within=sidebar`,
 `nth=0`. An ambiguous selector fails and lists the matches; narrow it with
 `within=` or `role:`. Every reply is one JSON line with `"ok"`.
 
-Native menus, AppKit key equivalents, and input method composition are
-outside the driver: test those through the action they dispatch, or with
-computer use.
+The driver talks to the app over its stdin, which works on every platform;
+`drive start` keeps a small relay running so each command reaches the same
+app. The macOS menu bar, AppKit key equivalents, and input method
+composition are outside the driver: test those through the action they
+dispatch, or with computer use. The title-bar menus on Windows and Linux
+are GPUI elements, so the driver can click them.
+
+## Every platform
+
+A test that passes here can fail elsewhere: a key binding behind `#[cfg]`,
+a path, a font that measures wider. CI runs `cargo test`, the self-test,
+and the snapshots on macOS, Windows, and Linux. A test that presses a
+platform-only key (Delete, Command-Backspace) sits behind the same `#[cfg]`
+as the binding.
 
 ## 5. Computer use
 

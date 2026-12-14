@@ -22,7 +22,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
             libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan1 \
-            mesa-vulkan-drivers xvfb
+            mesa-vulkan-drivers xvfb xdotool imagemagick
       # Linux has no display on CI: xvfb-run gives the app one.
       - name: Tests
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}cargo test
@@ -37,6 +37,7 @@ jobs:
       - name: Package
         run: cargo xtask build
       - name: Find the snapshots
+        if: always()
         id: shots
         shell: bash
         run: echo "dir=$(cargo xtask snap-dir)" >> "$GITHUB_OUTPUT"

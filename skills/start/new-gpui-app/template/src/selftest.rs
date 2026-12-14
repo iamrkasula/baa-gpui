@@ -1,7 +1,7 @@
 //! Self-test for agents: runs the app's real functions on a test store in
 //! the running app, prints PASS or FAIL per check, and quits with 0 or 1.
-//!   APP_STORE=/tmp/__APP_NAME__-self.sqlite __APP_NAME__ --selftest
-//! (tools/selftest.sh does this.) Add a check for every story with logic
+//!   APP_STORE=<temp>/__APP_NAME__-self.sqlite __APP_NAME__ --selftest
+//! (cargo xtask selftest does this.) Add a check for every story with logic
 //! that needs the whole app: windows, menus, the real store on disk.
 //! Logic alone goes in a #[gpui_kit::test] in tests/ instead.
 use crate::app::AppModel;
@@ -11,7 +11,7 @@ use std::io::Write as _;
 
 pub fn run(model: Entity<AppModel>, cx: &mut App) {
     if !crate::store::is_overridden() {
-        println!("SELFTEST refused: set APP_STORE to a file in /tmp");
+        println!("SELFTEST refused: set APP_STORE to a test file");
         std::process::exit(1);
     }
     let mut count = 0;
