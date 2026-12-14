@@ -23,6 +23,8 @@ pub fn open(cx: &mut App) {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(760.), px(480.))),
+        // Linux: matches StartupWMClass in the .desktop entry (xtask/src/package.rs).
+        app_id: Some("__BUNDLE_ID__".into()),
         titlebar: Some(TitlebarOptions { title: Some(crate::store::APP_NAME.into()), ..TitleBar::title_bar_options() }),
         ..TitleBar::window_options()
     };
@@ -32,6 +34,9 @@ pub fn open(cx: &mut App) {
 
 pub struct MainWindow {
     model: Entity<AppModel>,
+    /// Windows and Linux: the app's menus, drawn in the title bar.
+    #[cfg(not(target_os = "macos"))]
+    menu_bar: Entity<gpui_kit::component::menu::AppMenuBar>,
     /// The editors for the selected item, rebuilt when the selection changes.
     detail: Option<Detail>,
     _subscriptions: Vec<Subscription>,
@@ -49,12 +54,18 @@ impl MainWindow {
         let model = model(cx);
         let subscriptions = vec![
             cx.observe(&model, |_, _, cx| cx.notify()),
-            // Light and dark follow the Mac.
+            // Light and dark follow the system.
             cx.observe_window_appearance(window, |_, window, cx| {
                 gpui_kit::component::Theme::sync_system_appearance(Some(window), cx);
             }),
         ];
-        Self { model, detail: None, _subscriptions: subscriptions }
+        Self {
+            model,
+            #[cfg(not(target_os = "macos"))]
+            menu_bar: gpui_kit::component::menu::AppMenuBar::new(cx),
+            detail: None,
+            _subscriptions: subscriptions,
+        }
     }
 
     /// Keeps the detail editors on the selected item.
@@ -186,6 +197,17 @@ impl MainWindow {
     }
 }
 
+impl MainWindow {
+    #[cfg(not(target_os = "macos"))]
+    fn menu_bar_element(&self) -> AnyElement {
+        self.menu_bar.clone().into_any_element()
+    }
+    #[cfg(target_os = "macos")]
+    fn menu_bar_element(&self) -> AnyElement {
+        div().into_any_element()
+    }
+}
+
 impl Render for MainWindow {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_detail(window, cx);
@@ -195,7 +217,9 @@ impl Render for MainWindow {
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
             .child(
-                TitleBar::new().child(
+                TitleBar::new()
+                    .when(cfg!(not(target_os = "macos")), |this| this.child(self.menu_bar_element()))
+                    .child(
                     h_flex()
                         .flex_1()
                         .pr(Space::SM)
@@ -206,7 +230,7 @@ impl Render for MainWindow {
                                 .ghost()
                                 .small()
                                 .icon(IconName::Plus)
-                                .tooltip("New Item (⌘N)")
+                                .tooltip_with_action("New Item", &NewItem, None)
                                 .on_click(|_, window, cx| window.dispatch_action(Box::new(NewItem), cx)),
                         ),
                 ),
