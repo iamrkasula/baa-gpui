@@ -91,7 +91,7 @@ Build the app in window-snapper.md with bama-gpui.
 <summary><b>Claude Code</b></summary>
 
 ```text
-/plugin marketplace add <path or git URL of this repo>
+/plugin marketplace add ~/Desktop/bama      # or the repo's git URL once it has one
 /plugin install bama-gpui@bama-gpui
 ```
 
@@ -101,7 +101,7 @@ Build the app in window-snapper.md with bama-gpui.
 <summary><b>Codex</b></summary>
 
 ```bash
-codex plugin marketplace add <path or git URL of this repo>
+codex plugin marketplace add ~/Desktop/bama  # or the repo's git URL
 codex plugin add bama-gpui@bama-gpui
 ```
 
@@ -111,8 +111,7 @@ codex plugin add bama-gpui@bama-gpui
 <summary><b>By hand</b></summary>
 
 ```bash
-git clone <git URL of this repo> bama-gpui
-bama-gpui/scripts/link-skills.sh   # links every skill into ~/.claude/skills and ~/.agents/skills
+~/Desktop/bama/scripts/link-skills.sh   # links every skill into ~/.claude/skills and ~/.agents/skills
 ```
 
 </details>
