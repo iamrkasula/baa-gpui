@@ -62,16 +62,20 @@ pub fn run() -> Result<i32> {
     if wanted("settings") {
         // The driver reads `secondary` as Command on macOS, Control elsewhere.
         driver.send("key secondary-,")?;
-        // The window opens a moment later, later still on Windows.
-        let mut opened = Err(anyhow::anyhow!("Settings did not open"));
-        for _ in 0..30 {
-            opened = driver.send("target Settings");
-            if opened.is_ok() {
+        // The window opens a moment later, later still on Windows. Its title
+        // can read empty on Linux and Windows, so any new window counts.
+        let mut settings = None;
+        let mut last = String::new();
+        for _ in 0..50 {
+            last = driver.send("windows")?;
+            settings = new_window(&last);
+            if settings.is_some() {
                 break;
             }
             driver.send("wait 100")?;
         }
-        opened?;
+        let Some(settings) = settings else { anyhow::bail!("Settings did not open; windows: {last}") };
+        driver.send(&format!("target {settings}"))?;
         driver.send("resize 560 420")?;
         for mode in ["light", "dark"] {
             driver.send(&format!("appearance {mode}"))?;
@@ -104,6 +108,19 @@ fn screenshot(driver: &mut Driver, png: &Path) -> Result<()> {
     let status = Command::new("import").args(["-window", &window]).arg(png).status()?;
     anyhow::ensure!(status.success(), "import failed");
     Ok(())
+}
+
+/// The id of the Settings window in a `windows` reply: the one titled
+/// Settings, else the one window that is not the driver's target.
+fn new_window(reply: &str) -> Option<u64> {
+    let reply: serde_json::Value = serde_json::from_str(reply).ok()?;
+    let windows = reply["windows"].as_array()?;
+    let id = |window: &serde_json::Value| window["id"].as_u64();
+    windows
+        .iter()
+        .find(|window| window["title"] == "Settings")
+        .or_else(|| windows.iter().find(|window| window["target"] != true))
+        .and_then(id)
 }
 
 fn copy_layout(layout: &Path, window: &str, to: &Path) {
