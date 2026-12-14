@@ -46,5 +46,6 @@
     "./skills/ship/build-and-verify",
     "./skills/ship/test-gpui-app",
     "./skills/ship/improve-loop"
-  ]
+  ],
+  "repository": "https://github.com/iamrkasula/bama-gpui"
 }
