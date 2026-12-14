@@ -1,13 +1,16 @@
 {
-  "name": "bama-gpui",
-  "version": "0.1.0",
-  "description": "Build any Mac app in Rust: skills to research, clone, plan, scaffold, design, integrate, optimize, test, and ship native macOS apps with GPUI and GPUI Kit.",
+  "name": "baa-gpui",
+  "version": "0.2.0",
+  "description": "Build any desktop app in Rust: skills to research, clone, plan, scaffold, design, integrate, optimize, test, and ship native apps for macOS, Windows, and Linux with GPUI and GPUI Kit.",
   "author": {
-    "name": "bama-gpui contributors"
+    "name": "baa-gpui contributors"
   },
   "license": "MIT",
   "keywords": [
     "macos",
+    "desktop",
+    "linux",
+    "windows",
     "rust",
     "gpui",
     "gpui-kit",
@@ -25,7 +28,7 @@
     "components"
   ],
   "skills": [
-    "./skills/start/bama-gpui",
+    "./skills/start/baa-gpui",
     "./skills/plan/research",
     "./skills/plan/clone",
     "./skills/start/app-brief",
@@ -37,6 +40,7 @@
     "./skills/code/improve-architecture",
     "./skills/code/agent-cli",
     "./skills/design/ux-design",
+    "./skills/design/desktop-design",
     "./skills/design/mac-design",
     "./skills/design/design-system",
     "./skills/design/layout-grid",
@@ -47,5 +51,5 @@
     "./skills/ship/test-gpui-app",
     "./skills/ship/improve-loop"
   ],
-  "repository": "https://github.com/iamrkasula/bama-gpui"
+  "repository": "https://github.com/iamrkasula/baa-gpui"
 }

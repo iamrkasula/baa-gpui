@@ -1,7 +1,7 @@
-# bama-gpui: Build Any Mac App, in Rust
+# baa-gpui: Build Any Desktop App, in Rust
 
-Agent skills that take a native macOS app from idea to your Dock, written
-in Rust with [GPUI](https://www.gpui.rs) (the UI framework behind Zed) and
+Agent skills that take a native desktop app from idea to an installed app
+on macOS, Windows, and Linux, written in Rust with [GPUI](https://www.gpui.rs) (the UI framework behind Zed) and
 [GPUI Kit](https://gpui-kit.com). Local data in SQLite. No Xcode GUI.
 
 A port of [BAMA](https://github.com/daveebbelaar/bama), which does the same
@@ -15,11 +15,11 @@ stack-specific part rebuilt and tested on GPUI 0.3 and GPUI Kit 1.0.
 Install the plugin (see [Install](#install)), then ask your agent:
 
 ```text
-Clone my to-do app as a native Mac app in Rust and GPUI.
+Clone my to-do app as a native desktop app in Rust and GPUI.
 Screenshot every screen, write the user stories, and build milestone 1.
 ```
 
-Not sure where to start? Type `/bama-gpui`. It looks at your project and
+Not sure where to start? Type `/baa-gpui`. It looks at your project and
 picks the next skill.
 
 ## How it works
@@ -52,10 +52,10 @@ What the template gives you on day one:
 
 | Stage | Skill | What it does |
 | --- | --- | --- |
-| Start | [`bama-gpui`](skills/start/bama-gpui/SKILL.md) | Router: finds where you are and calls the right skill |
+| Start | [`baa-gpui`](skills/start/baa-gpui/SKILL.md) | Router: finds where you are and calls the right skill |
 | | [`app-brief`](skills/start/app-brief/SKILL.md) | Turns an idea into a one-page brief |
 | | [`new-gpui-app`](skills/start/new-gpui-app/SKILL.md) | A working app from a template: cargo, GPUI Kit, SQLite, build script, tests, snapshots, git |
-| Plan | [`research`](skills/plan/research/SKILL.md) | Parallel researcher agents: market, users, features, design, macOS APIs |
+| Plan | [`research`](skills/plan/research/SKILL.md) | Parallel researcher agents: market, users, features, design, platform APIs |
 | | [`clone`](skills/plan/clone/SKILL.md) | Screenshots every screen of any app with computer use or a browser, writes a screen index |
 | | [`user-stories`](skills/plan/user-stories/SKILL.md) | A backlog with checkable acceptance criteria, in milestones |
 | Code | [`rust-gpui`](skills/code/rust-gpui/SKILL.md) | Entities and contexts, render, actions and keys, async, lists, focus, and the borrow errors GPUI code meets |
@@ -64,6 +64,7 @@ What the template gives you on day one:
 | | [`improve-architecture`](skills/code/improve-architecture/SKILL.md) | Finds hot spots as the app grows and refactors one step per commit |
 | | [`agent-cli`](skills/code/agent-cli/SKILL.md) | Optional: the app binary as a CLI and MCP server, so Claude Code, Codex, and scripts can drive your app |
 | Design | [`ux-design`](skills/design/ux-design/SKILL.md) | Names, flow, where each feature opens (inline, popover, dialog, window), words, and accessibility |
+| | [`desktop-design`](skills/design/desktop-design/SKILL.md) | One app that feels right on macOS, Windows, and Linux: menus, title bar, shortcuts, dialogs, words |
 | | [`mac-design`](skills/design/mac-design/SKILL.md) | The Mac's structure and behavior in GPUI: shell, title bar, menus, keyboard, type, dark mode |
 | | [`design-system`](skills/design/design-system/SKILL.md) | An accent people pick in Settings on top of GPUI Kit's theme, then tokens and one rules page |
 | | [`layout-grid`](skills/design/layout-grid/SKILL.md) | A 4 px grid with checks that fail on misalignment: a lint, layout probes, and an overlay |
@@ -82,7 +83,7 @@ launcher, clipboard history, screenshots, a screen recorder, and more.
 Copy one into an empty folder and tell your agent:
 
 ```text
-Build the app in window-snapper.md with bama-gpui.
+Build the app in window-snapper.md with baa-gpui.
 ```
 
 ## Install
@@ -91,8 +92,8 @@ Build the app in window-snapper.md with bama-gpui.
 <summary><b>Claude Code</b></summary>
 
 ```text
-/plugin marketplace add iamrkasula/bama-gpui
-/plugin install bama-gpui@bama-gpui
+/plugin marketplace add iamrkasula/baa-gpui
+/plugin install baa-gpui@baa-gpui
 ```
 
 </details>
@@ -101,8 +102,8 @@ Build the app in window-snapper.md with bama-gpui.
 <summary><b>Codex</b></summary>
 
 ```bash
-codex plugin marketplace add iamrkasula/bama-gpui
-codex plugin add bama-gpui@bama-gpui
+codex plugin marketplace add iamrkasula/baa-gpui
+codex plugin add baa-gpui@baa-gpui
 ```
 
 </details>
@@ -111,20 +112,27 @@ codex plugin add bama-gpui@bama-gpui
 <summary><b>By hand</b></summary>
 
 ```bash
-git clone https://github.com/iamrkasula/bama-gpui.git
-bama-gpui/scripts/link-skills.sh   # links every skill into ~/.claude/skills and ~/.agents/skills
+git clone https://github.com/iamrkasula/baa-gpui.git
+baa-gpui/scripts/link-skills.sh   # links every skill into ~/.claude/skills and ~/.agents/skills
 ```
 
 </details>
 
 ## Requirements
 
-- macOS 26 or later (macOS 15 works with a flat `.icns` icon)
 - Rust stable (`rustup`); GPUI tracks the latest stable release
-- Xcode 26 or later, for the Metal toolchain, `actool`, and Icon Composer's
-  `ictool` (you never open it)
 - An agent that supports skills: Claude Code, Codex, Cursor, Gemini CLI
 - For `clone` on native apps: computer use
+- macOS: macOS 15 or later; Xcode 26 or later for the Metal toolchain,
+  `actool`, and Icon Composer's `ictool` (you never open it). macOS 26
+  shows the Liquid Glass icon; macOS 15 uses a flat `.icns`.
+- Windows: Windows 10 or 11 with the MSVC build tools.
+- Linux: X11 or Wayland, and the libraries GPUI links:
+  `sudo apt-get install libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan1`.
+  Snapshots also need `xdotool` and `imagemagick`.
+
+Every command is `cargo xtask <command>`, the same on all three, and CI
+builds and checks the template on all three.
 
 The first build compiles GPUI and takes a few minutes. Later builds take
 seconds.

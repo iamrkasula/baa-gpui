@@ -1,4 +1,4 @@
-//! The agent CLI and MCP server (bama-gpui agent-cli skill).
+//! The agent CLI and MCP server (baa-gpui agent-cli skill).
 //!
 //! The app binary is the CLI: `__CLI_NAME__ items list` sends one JSON line to the
 //! running app over a Unix socket, the app runs the command on the main thread

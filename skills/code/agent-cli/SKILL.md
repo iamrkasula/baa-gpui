@@ -1,15 +1,16 @@
 ---
 name: agent-cli
-description: Optional command line and MCP server for a Rust and GPUI macOS app, so Claude Code, Codex, and scripts can drive it (list, add, change, search, act) through the running app. Use when the user wants agents to work with their app or its data, asks for a CLI, an MCP server, or automation for the app, or says "Claude should be able to use my app".
+description: Optional command line and MCP server for a Rust and GPUI desktop app (macOS, Windows, Linux), so Claude Code, Codex, and scripts can drive it (list, add, change, search, act) through the running app. Use when the user wants agents to work with their app or its data, asks for a CLI, an MCP server, or automation for the app, or says "Claude should be able to use my app".
 argument-hint: "<cli-name, like tasks or mail>"
 ---
 
 # Agent CLI
 
 Give the app a command line, so an agent can do everything a person can
-do in the window: `tasks items add --title "Call the dentist"`. The app
-binary is the CLI. Each command goes to the running app over a private
-socket, runs there like a button press, and the window updates live.
+do in the window: `tasks items add --title "Call the dentist"`. The CLI is
+a small console program installed next to the app. Each command goes to
+the running app over a private socket, runs there like a button press, and
+the window updates live.
 
 ```text
 Claude Code --bash--> tasks items add ...  --socket--> Tasks.app (runs the command, saves, redraws)
@@ -53,8 +54,9 @@ Check: every M1 story has its commands, and each command is marked.
 It copies `src/agent/` (table, socket, CLI, MCP, example commands),
 replaces `src/main.rs` so the binary runs a command when one follows its
 name, starts the socket in `app::run` right after the model global, adds
-`async-channel` to `Cargo.toml`, and makes `cargo xtask build` link
-`~/.local/bin/<cli-name>`. Apps not made from the template: do the same
+`async-channel` to `Cargo.toml`, adds the `agent-cli` `[[bin]]`
+(`src/agent_cli.rs`, a console program), and makes `cargo xtask build`
+install it as `<cli-name>`. Apps not made from the template: do the same
 by hand, following the script.
 
 Check: the script printed "added the agent CLI", and `cargo build` passes
@@ -92,9 +94,17 @@ cargo xtask build
 <cli-name> help
 ```
 
-`cargo xtask build` installs the app and links `~/.local/bin/<cli-name>` to the
-binary inside it, so the CLI always matches the app. If the shell cannot
-find it, add `~/.local/bin` to `PATH` in `~/.zshrc`.
+`cargo xtask build` installs the app and the CLI beside it, so the CLI
+always matches the app:
+
+| Platform | The CLI | On `PATH` |
+| --- | --- | --- |
+| macOS | `<App>.app/Contents/MacOS/agent-cli` | linked as `~/.local/bin/<cli-name>` |
+| Linux | `~/.local/bin/<cli-name>`, beside `~/.local/bin/<App>` | `~/.local/bin` |
+| Windows | `%LOCALAPPDATA%\Programs\<App>\bin\<cli-name>.exe` | that `bin` folder, added to the user's `Path` |
+
+If the shell cannot find it on macOS or Linux, add `~/.local/bin` to
+`PATH`. On Windows, open a new terminal.
 
 Check: `<cli-name> --version` prints the app's version.
 
@@ -106,8 +116,9 @@ Check: `<cli-name> --version` prints the app's version.
 
 It starts a test copy of the app on a temporary database, checks help,
 JSON output, error codes, every read command, and the MCP tool list, then
-quits the test copy. Before `cargo xtask build`, pass the debug binary instead:
-`check-agent-cli.sh "$CARGO_TARGET_DIR/debug/<App>"`.
+quits the test copy. Before `cargo xtask build`, pass the debug CLI instead:
+`check-agent-cli.sh "$CARGO_TARGET_DIR/debug/agent-cli"`. It needs `bash`:
+on Windows, run it from Git Bash.
 
 Then run each write command once by hand, with
 `APP_STORE=/tmp/<App>-test.store`, and look at the window (`cargo xtask drive`
@@ -132,9 +143,11 @@ the CLI and answers from real data.
 For Claude Desktop, or to get one approval prompt per tool:
 
 ```bash
-claude mcp add --scope user <cli-name> -- ~/Applications/<App>.app/Contents/MacOS/<App> mcp
-codex mcp add <cli-name> -- ~/Applications/<App>.app/Contents/MacOS/<App> mcp
+claude mcp add --scope user <cli-name> -- ~/Applications/<App>.app/Contents/MacOS/agent-cli mcp
+codex mcp add <cli-name> -- ~/Applications/<App>.app/Contents/MacOS/agent-cli mcp
 ```
+
+That is the macOS path. Linux and Windows use the CLI's own path from step 4.
 
 Claude Desktop: add it to `~/Library/Application Support/Claude/claude_desktop_config.json`
 under `mcpServers`, with the full path and `"args": ["mcp"]`. More in

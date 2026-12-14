@@ -16,10 +16,10 @@ tinted, and clear looks. You never draw those yourself.
 - `cargo xtask icon-review` renders it with `ictool` (Icon Composer's command
   line tool, inside Xcode) into one contact sheet you read.
 
-Older app without these files: copy `Icon/`, `cargo xtask icons`,
-`cargo xtask icon-review`, and `tools/icon_sheet.swift` from the
-`new-gpui-app` template, the icon block of its `cargo xtask build`, and
-`CFBundleIconName` = `AppIcon` from its `Info.plist.in`.
+Older app without these files: copy `Icon/`, `xtask/src/icons.rs` (it
+holds `cargo xtask icons` and `cargo xtask icon-review`), the icon block of
+`xtask/src/package.rs`, and `CFBundleIconName` = `AppIcon` from
+`Info.plist.in`, all from the `new-gpui-app` template.
 
 Other cases: [more-cases.md](more-cases.md).
 - An Xcode or XcodeGen project (Xcode compiles the `.icon` itself).

@@ -10,10 +10,11 @@ leaves every screen a little off. The fix is a small scale and checks that
 measure the real layout.
 
 The template has everything in place: `src/ui/grid.rs`,
-`cargo xtask grid-lint`, and `tools/check_layout.rs`. For an app made before
-this skill, copy those three from the `new-gpui-app` template, add the
-`check-layout` `[[bin]]` to `Cargo.toml`, and put `grid::overlay("<window>")`
-last in each window's root element.
+`cargo xtask grid-lint` (`xtask/src/grid_lint.rs`), and
+`cargo xtask check-layout` (`xtask/src/check_layout.rs`). For an app made
+before this skill, copy those three files from the `new-gpui-app` template,
+add the two commands to `xtask/src/main.rs`, and put
+`grid::overlay("<window>")` last in each window's root element.
 
 ## The rules
 
