@@ -1,0 +1,3 @@
+interface:
+  display_name: "New GPUI App"
+  short_description: "A working Rust and GPUI Mac app from a template"

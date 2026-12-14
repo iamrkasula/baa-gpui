@@ -1,0 +1,44 @@
+[package]
+name = "__CRATE_NAME__"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# The app. build.sh wraps it in __APP_NAME__.app.
+[[bin]]
+name = "__APP_NAME__"
+path = "src/main.rs"
+
+# Checks the layout files that tools/snap.sh writes.
+[[bin]]
+name = "check-layout"
+path = "tools/check_layout.rs"
+
+[lib]
+name = "__CRATE_NAME__"
+path = "src/lib.rs"
+
+[dependencies]
+# GPUI Kit pins the matching GPUI release and re-exports GPUI, gpui-component
+# (styled controls and themes), and the Lucide icons. One dependency.
+gpui-kit = "=1.0.0"
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+
+[dev-dependencies]
+gpui-kit = { version = "=1.0.0", features = ["test-support"] }
+
+[features]
+# The agent driver: clicks, typing, and screenshots of the running app over a
+# socket (tools/snap.sh, tools/drive.sh). Debug builds only.
+driver = ["gpui-kit/driver"]
+
+# Dependencies build optimized even in debug, so the debug app stays smooth.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

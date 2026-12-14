@@ -1,0 +1,50 @@
+{
+  "name": "bama-gpui",
+  "version": "0.1.0",
+  "description": "Build any Mac app in Rust: skills to research, clone, plan, scaffold, design, integrate, optimize, test, and ship native macOS apps with GPUI and GPUI Kit.",
+  "author": {
+    "name": "bama-gpui contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "macos",
+    "rust",
+    "gpui",
+    "gpui-kit",
+    "sqlite",
+    "computer-use",
+    "clone",
+    "performance",
+    "skills",
+    "architecture",
+    "ux",
+    "accessibility",
+    "design-system",
+    "grid",
+    "design-kit",
+    "components"
+  ],
+  "skills": [
+    "./skills/start/bama-gpui",
+    "./skills/plan/research",
+    "./skills/plan/clone",
+    "./skills/start/app-brief",
+    "./skills/plan/user-stories",
+    "./skills/start/new-gpui-app",
+    "./skills/code/rust-gpui",
+    "./skills/code/os-integrations",
+    "./skills/code/performance",
+    "./skills/code/improve-architecture",
+    "./skills/code/agent-cli",
+    "./skills/design/ux-design",
+    "./skills/design/mac-design",
+    "./skills/design/design-system",
+    "./skills/design/layout-grid",
+    "./skills/design/design-kit",
+    "./skills/design/design-from-app",
+    "./skills/design/app-icon",
+    "./skills/ship/build-and-verify",
+    "./skills/ship/test-gpui-app",
+    "./skills/ship/improve-loop"
+  ]
+}

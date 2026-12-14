@@ -1,0 +1,3 @@
+interface:
+  display_name: "Test GPUI App"
+  short_description: "Unit, headless UI, self-test, and driver tests for a GPUI app"

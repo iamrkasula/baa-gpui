@@ -1,0 +1,26 @@
+{
+  "name": "bama-gpui",
+  "owner": {
+    "name": "bama-gpui contributors"
+  },
+  "description": "Build any Mac app in Rust. Agent skills for native macOS apps with GPUI and GPUI Kit.",
+  "plugins": [
+    {
+      "name": "bama-gpui",
+      "source": "./",
+      "description": "Build any Mac app in Rust: skills to research, clone, plan, scaffold, design, integrate, optimize, test, and ship native macOS apps with GPUI and GPUI Kit.",
+      "category": "development",
+      "keywords": [
+        "macos",
+        "rust",
+        "gpui",
+        "gpui-kit",
+        "sqlite",
+        "computer-use",
+        "clone",
+        "performance",
+        "skills"
+      ]
+    }
+  ]
+}

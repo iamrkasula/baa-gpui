@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rust and GPUI"
+  short_description: "Entities, render, actions, async, and fixes for GPUI code"
