@@ -9,6 +9,8 @@ use __CRATE_NAME__::ui::main_window::MainWindow;
 use gpui_kit::component::Root;
 
 fn model(cx: &mut TestAppContext) -> gpui_kit::Entity<AppModel> {
+    // Tests never read or write the real prefs.json.
+    __CRATE_NAME__::prefs::detach_for_tests();
     cx.update(|cx| {
         gpui_kit::init(cx);
         let model = cx.new(|_| AppModel::new(Store::in_memory()));

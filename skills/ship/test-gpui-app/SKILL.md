@@ -78,6 +78,10 @@ fn clicking_a_row_selects_it(cx: &mut TestAppContext) {
   `cx.executor().advance_clock(duration)` moves timers.
 - A test that opens a window through `gpui_kit::open_window` gets it on the
   next tick. Prefer `add_window_view` in tests.
+- Keep tests out of the real settings: `model()` calls
+  `prefs::detach_for_tests()` first. Without it, `AppModel` loads the
+  user's `prefs.json`, and any test that saves a preference writes it
+  there (a real app got a test's startup SQL in its settings this way).
 
 ### Making elements findable
 

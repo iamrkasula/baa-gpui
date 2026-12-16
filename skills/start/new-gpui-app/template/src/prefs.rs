@@ -19,9 +19,21 @@ impl Default for Prefs {
     }
 }
 
+/// Set by tests: preferences then start from the defaults and are never
+/// written, so a test cannot change the user's real settings.
+static DETACHED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn detach_for_tests() {
+    DETACHED.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn detached() -> bool {
+    crate::store::is_overridden() || DETACHED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 impl Prefs {
     pub fn load() -> Self {
-        if crate::store::is_overridden() {
+        if detached() {
             return Self::default();
         }
         std::fs::read(path())
@@ -31,7 +43,7 @@ impl Prefs {
     }
 
     pub fn save(&self) {
-        if crate::store::is_overridden() {
+        if detached() {
             return;
         }
         if let Ok(json) = serde_json::to_vec_pretty(self) {
