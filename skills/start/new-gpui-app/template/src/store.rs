@@ -1,4 +1,7 @@
-//! Where the data lives: ~/Library/Application Support/__APP_NAME__/__APP_NAME__.sqlite
+//! Where the data lives, in the platform's app data folder:
+//! macOS   ~/Library/Application Support/__APP_NAME__/__APP_NAME__.sqlite
+//! Windows %APPDATA%\__APP_NAME__\__APP_NAME__.sqlite
+//! Linux   $XDG_DATA_HOME/__APP_NAME__/__APP_NAME__.sqlite (~/.local/share)
 //! APP_STORE=<file> points it somewhere else (tests, snapshots, seed data).
 use crate::core::{Item, clean_title};
 use anyhow::{Context as _, Result};
@@ -12,10 +15,10 @@ pub fn is_overridden() -> bool {
     std::env::var("APP_STORE").is_ok_and(|path| !path.is_empty())
 }
 
-/// ~/Library/Application Support/__APP_NAME__, created on first use.
+/// The app's data folder, created on first use.
 pub fn support_dir() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    let dir = PathBuf::from(home).join("Library/Application Support").join(APP_NAME);
+    let base = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
+    let dir = base.join(APP_NAME);
     let _ = std::fs::create_dir_all(&dir);
     dir
 }

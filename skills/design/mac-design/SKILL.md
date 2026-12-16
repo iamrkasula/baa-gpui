@@ -181,7 +181,7 @@ scale.
 ## Review set
 
 Snapshot every surface in light and dark: each page, each panel and
-overlay, editors, and each Settings tab (`tools/snap.sh` does pages and
+overlay, editors, and each Settings tab (`cargo xtask snap` does pages and
 Settings tabs; add steps for panels and dialogs). Look for focus rings,
 selected text, scroll bars with nothing to scroll, empty bands under short
 content, and controls caught mid-animation.

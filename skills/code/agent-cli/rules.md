@@ -16,24 +16,28 @@ of Optical Flow and Onyx.
 
 ## How the parts talk
 
-- The app binary is the CLI. `main.rs` runs a command when one follows
-  the binary's name (`agent::cli::is_command`), and opens the app otherwise.
-  One build, one version, one install. App flags (`--selftest`) and file
-  paths still open the app.
-- The CLI sends one JSON line to `~/Library/Application Support/<App>/agent.sock`
-  and reads one JSON line back. The socket is mode 0600: only this Mac
-  user can use it.
+- The CLI is its own console program (`src/agent_cli.rs`, built as
+  `agent-cli`), installed beside the app by `cargo xtask build`. A separate
+  binary keeps the app a windowed program on Windows, where one binary
+  cannot be both. Same crate, same version, one install.
+- The CLI sends one JSON line to the app and reads one JSON line back.
+  macOS and Linux: a Unix socket, `agent.sock` in the app's data folder,
+  mode 0600, so only this user can use it. Windows: TCP on 127.0.0.1;
+  `agent.sock` holds the port and a random token instead, and the CLI
+  sends the token first.
 - Commands run in the app on the main thread (`cx.update` from the socket's
   channel), through the same `AppModel` methods as the buttons. The window updates live, and validation and side effects run
   once, in one place.
-- When the app is not running, the CLI opens it with `open -g` (in the
-  background), or starts the binary directly for a test copy or a debug
-  build, and waits up to 10 seconds. `--no-launch` fails with exit 4
+- When the app is not running, the CLI starts it, and waits up to 10
+  seconds. It looks for the app binary beside itself or one folder up. On
+  macOS the installed app opens with `open -g` (in the background); a test
+  copy or a debug build starts the binary directly. `--no-launch` fails with exit 4
   instead.
 - `APP_STORE=/tmp/x.store` moves the database and the socket
   (`/tmp/x.store.sock`), so a test run starts its own copy of the app and
   never touches real data. `APP_AGENT_SOCKET` moves the socket alone.
-- A socket path must stay under 104 bytes. Keep test stores in `/tmp`.
+- A Unix socket path must stay under 104 bytes. Keep test stores in a
+  short temp folder (`/tmp` on macOS and Linux).
 
 ## Commands
 
@@ -108,8 +112,10 @@ of Optical Flow and Onyx.
   SQLite file skip the app's checks, can migrate it with the wrong
   schema version, and the window does not see the change.
 - **An XPC service or an HTTP server in the app.** XPC needs a launchd
-  agent; a localhost port is open to every process and every user. A Unix
-  socket with mode 0600 is private to this Mac user.
+  agent; a plain localhost port is open to every process and every user.
+  A Unix socket with mode 0600 is private to this user. Windows has no
+  such socket in Rust's standard library, so there the port is guarded by
+  a token in a file only this user can read.
 - **AppleScript or URL schemes as the main channel.** They return no
   result (URL schemes) or trigger Automation prompts (Apple Events).
 - **An MCP server without the CLI.** The CLI is what Claude Code and Codex

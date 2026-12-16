@@ -12,7 +12,7 @@ Icon Composer, October 2026.
 
 ## Xcode or XcodeGen app
 
-No `build.sh` or `make_icon.sh` needed: Xcode 26 compiles a `.icon` on its own.
+No `cargo xtask build` or `make_icon.sh` needed: Xcode 26 compiles a `.icon` on its own.
 
 1. Put `AppIcon.icon` anywhere inside the target's sources (Onyx uses
    `Onyx/Resources/AppIcon.icon`). XcodeGen 2.46 adds it as a `wrapper.icon`

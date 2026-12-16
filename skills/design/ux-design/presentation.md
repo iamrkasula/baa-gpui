@@ -138,7 +138,7 @@ Each window remembers its frame.
 A place people come back to (Inbox, Today, a project) is a sidebar page.
 One item of that list opens in the detail column or the inspector, not in
 a dialog. Add the page to the `Page` enum so `--pages` and
-`tools/snap.sh` visit it.
+`cargo xtask snap` visit it.
 
 ## Confirmation dialog
 

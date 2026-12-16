@@ -1,0 +1,65 @@
+# Proves the app template on macOS, Windows, and Linux: creates a fresh app
+# with new-app.sh, then runs its tests, self-test, snapshots, grid checks,
+# and packaging. Snapshots from each platform are kept as an artifact.
+name: Template
+on:
+  push:
+  pull_request:
+
+jobs:
+  template:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan1 \
+            mesa-vulkan-drivers xvfb xdotool imagemagick
+      - name: Create an app
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
+          skills/start/new-gpui-app/scripts/new-app.sh Sample com.example.sample "$RUNNER_TEMP"
+          echo "APP=$RUNNER_TEMP/Sample" >> "$GITHUB_ENV"
+          if [[ "$RUNNER_OS" == Linux ]]; then echo "RUN=xvfb-run -a" >> "$GITHUB_ENV"; else echo "RUN=" >> "$GITHUB_ENV"; fi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ env.APP }}
+      - name: Tests
+        working-directory: ${{ env.APP }}
+        run: $RUN cargo test
+      - name: Self-test
+        working-directory: ${{ env.APP }}
+        run: $RUN cargo xtask selftest
+      - name: Snapshots
+        working-directory: ${{ env.APP }}
+        run: $RUN cargo xtask snap
+      - name: Grid
+        working-directory: ${{ env.APP }}
+        run: |
+          cargo xtask grid-lint
+          cargo xtask check-layout
+      - name: Package
+        working-directory: ${{ env.APP }}
+        run: cargo xtask build
+      - name: Find the snapshots
+        if: always()
+        id: shots
+        working-directory: ${{ env.APP }}
+        run: echo "dir=$(cargo xtask snap-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapshots-${{ matrix.os }}
+          path: ${{ steps.shots.outputs.dir }}

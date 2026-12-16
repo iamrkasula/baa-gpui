@@ -108,7 +108,7 @@ selection dims when another window is in front.
 
 `src/kit/gallery.rs` shows every part in every state, in light and dark,
 the way a storybook does. The app shows it instead of the main window when
-`APP_KIT_GALLERY=1` is set, and `--pages` lists it, so `tools/snap.sh`
+`APP_KIT_GALLERY=1` is set, and `--pages` lists it, so `cargo xtask snap`
 captures it. Review a new part here before it goes into a screen.
 
 Check: the gallery snapshot shows every part from `design/KIT.md`, and the
@@ -117,7 +117,7 @@ user has seen it.
 ## 9. Checks
 
 ```bash
-tools/grid-lint.sh
+cargo xtask grid-lint
 grep -rnE 'rgb\(0x|hsla\(|text_size\(|IconName::' src/ | grep -v src/kit/
 ```
 

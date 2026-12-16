@@ -1,6 +1,6 @@
 # Specs
 
-Build plans for small Mac apps you can build today with bama-gpui, in Rust
+Build plans for small Mac apps you can build today with baa-gpui, in Rust
 with GPUI. Each spec is
 one app. Give it to your agent and it builds the app for you.
 
@@ -31,11 +31,11 @@ a SwiftUI-only part, use the GPUI equivalent:
 
 ## Build one
 
-Install bama-gpui, copy a spec into an empty folder, open your agent there, and
+Install baa-gpui, copy a spec into an empty folder, open your agent there, and
 tell it:
 
 ```text
-Build the app in window-snapper.md with bama-gpui.
+Build the app in window-snapper.md with baa-gpui.
 ```
 
 A link works too:

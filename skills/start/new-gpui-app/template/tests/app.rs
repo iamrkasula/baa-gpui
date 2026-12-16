@@ -61,3 +61,21 @@ fn clicking_a_row_selects_it(cx: &mut TestAppContext) {
     });
     model.read_with(cx, |model, _| assert_eq!(model.selection, Some(first)));
 }
+
+/// The shortcut is Command-D on macOS and Control-D on Windows and Linux:
+/// CI runs this on all three.
+#[gpui_kit::test]
+fn the_star_shortcut_stars_the_selected_item(cx: &mut TestAppContext) {
+    let model = model(cx);
+    cx.update(__CRATE_NAME__::app::bind_keys);
+    model.update(cx, |model, cx| model.add_item("One", cx));
+    let (_root, cx) = cx.add_window_view(|window, cx| {
+        let view = cx.new(|cx| MainWindow::new(window, cx));
+        Root::new(view, window, cx)
+    });
+    cx.update(|window, cx| {
+        window.render_frame(cx);
+        window.press(__CRATE_NAME__::shortcut!("d"), cx);
+    });
+    model.read_with(cx, |model, _| assert!(model.items()[0].starred));
+}

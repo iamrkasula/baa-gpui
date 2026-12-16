@@ -1,18 +1,18 @@
+# The app, plus xtask/: the project tools (`cargo xtask`).
+[workspace]
+members = ["xtask"]
+
 [package]
 name = "__CRATE_NAME__"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
-# The app. build.sh wraps it in __APP_NAME__.app.
+# The app. `cargo xtask build` installs it: __APP_NAME__.app on macOS, an .exe
+# and Start menu entry on Windows, a binary and .desktop entry on Linux.
 [[bin]]
 name = "__APP_NAME__"
 path = "src/main.rs"
-
-# Checks the layout files that tools/snap.sh writes.
-[[bin]]
-name = "check-layout"
-path = "tools/check_layout.rs"
 
 [lib]
 name = "__CRATE_NAME__"
@@ -26,6 +26,12 @@ rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"
+# The platform's app data folder (store.rs).
+dirs = "6"
+
+# Windows: build.rs puts Resources/AppIcon.ico into the .exe.
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
 
 [dev-dependencies]
 gpui-kit = { version = "=1.0.0", features = ["test-support"] }

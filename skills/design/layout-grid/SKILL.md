@@ -10,10 +10,11 @@ leaves every screen a little off. The fix is a small scale and checks that
 measure the real layout.
 
 The template has everything in place: `src/ui/grid.rs`,
-`tools/grid-lint.sh`, and `tools/check_layout.rs`. For an app made before
-this skill, copy those three from the `new-gpui-app` template, add the
-`check-layout` `[[bin]]` to `Cargo.toml`, and put `grid::overlay("<window>")`
-last in each window's root element.
+`cargo xtask grid-lint` (`xtask/src/grid_lint.rs`), and
+`cargo xtask check-layout` (`xtask/src/check_layout.rs`). For an app made
+before this skill, copy those three files from the `new-gpui-app` template,
+add the two commands to `xtask/src/main.rs`, and put
+`grid::overlay("<window>")` last in each window's root element.
 
 ## The rules
 
@@ -46,7 +47,7 @@ last in each window's root element.
 Run it after every build that touched views:
 
 ```bash
-tools/grid-lint.sh
+cargo xtask grid-lint
 # src/ui/main_window.rs:142: off grid (px(10.)): .px(px(10.))
 # FAIL grid-lint: 1 lines off the grid
 ```
@@ -83,11 +84,11 @@ area, edge)` marks an element in it. Probes with the same edge must share
 one leading edge. Pass `None` for elements that sit side by side. Probes
 cost nothing unless `APP_GRID` or `APP_LAYOUT` is set.
 
-`tools/snap.sh` writes a `<page>-<mode>-layout.json` next to every PNG.
+`cargo xtask snap` writes a `<page>-<mode>-layout.json` next to every PNG.
 Check them:
 
 ```bash
-cargo run -q --bin check-layout -- /tmp/<App>-shots/*-layout.json
+cargo xtask check-layout
 # PASS all-light-layout.json: 12 probes in 2 areas
 # FAIL starred-light-layout.json
 #   - edge page/lead has 2 leading edges: title 320, list 324
@@ -133,7 +134,7 @@ When a check fails and the cause is not clear, draw the grid over the
 window:
 
 ```bash
-APP_GRID=1 tools/snap.sh
+APP_GRID=1 cargo xtask snap
 ```
 
 The PNGs show an 8 px grid, each area in blue with its inset dashed, and
@@ -152,6 +153,6 @@ each probe in pink with its name. Open them with the Read tool.
 | x between pixels | a fractional number | a whole number from `Space` |
 | `=name` has different left edges | different paddings inside and outside a scroll view | `mac-design`, app-shell.md, "Line up the content" |
 
-Done when `tools/grid-lint.sh` passes, `check-layout` passes on the layout
+Done when `cargo xtask grid-lint` passes, `check-layout` passes on the layout
 files of every page you touched, and every custom page and card has a
 `grid_area` with probes on its main parts.

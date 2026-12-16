@@ -46,6 +46,9 @@ screen at full resolution with the script in this skill:
 "${CLAUDE_SKILL_DIR}/scripts/window-shot.sh" "<App Name>" docs/screens/01-inbox.png
 ```
 
+It is a macOS zsh script: run it as shown or with `zsh`. Under `bash` it
+stops with `h: unbound variable`.
+
 It captures the app's largest window. For menus and popovers outside the
 window, use `screencapture -x docs/screens/<name>.png` and note it in the
 index. In a browser, use the tool's screenshot with a file path.

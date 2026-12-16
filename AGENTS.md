@@ -1,6 +1,7 @@
-# bama-gpui
+# baa-gpui
 
-Agent skills for building native macOS apps in Rust with GPUI and GPUI Kit.
+Agent skills for building native desktop apps for macOS, Windows, and Linux
+in Rust with GPUI and GPUI Kit.
 A port of BAMA (Swift and SwiftUI). Installed as a Claude Code and Codex
 plugin from `.claude-plugin/`, or linked by hand with `scripts/link-skills.sh`.
 `AGENTS.md` at the root is a copy of this file (`.claude/CLAUDE.md`);
@@ -45,7 +46,7 @@ Follow Matt Pocock's `writing-for-agents` rules:
 
 1. Create `skills/<stage>/<name>/SKILL.md` and `agents/openai.yaml`.
 2. Add it to `plugin.json` `skills`, the README table, and the router
-   (`skills/start/bama-gpui/SKILL.md`).
+   (`skills/start/baa-gpui/SKILL.md`).
 3. Run `claude plugin validate . --strict`.
 
 ## Releasing
@@ -55,7 +56,7 @@ Follow Matt Pocock's `writing-for-agents` rules:
 2. Run `claude plugin validate . --strict`.
 3. Merge to `main`. Use a merge commit for a branch with contributor commits,
    so their pull requests show as merged.
-4. On `main`, run `claude plugin tag . --push`. It creates `bama-gpui--v<version>`.
-5. Run `gh release create bama-gpui--v<version> --generate-notes`.
+4. On `main`, run `claude plugin tag . --push`. It creates `baa-gpui--v<version>`.
+5. Run `gh release create baa-gpui--v<version> --generate-notes`.
 
-Done when `claude plugin update bama-gpui@bama-gpui` installs the new version.
+Done when `claude plugin update baa-gpui@baa-gpui` installs the new version.

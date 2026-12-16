@@ -1,0 +1,48 @@
+# Builds and checks the app on macOS, Windows, and Linux on every push.
+# The snapshots of each platform are kept as an artifact: download and look at them.
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev libvulkan1 \
+            mesa-vulkan-drivers xvfb xdotool imagemagick
+      # Linux has no display on CI: xvfb-run gives the app one.
+      - name: Tests
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}cargo test
+      - name: Self-test
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}cargo xtask selftest
+      - name: Snapshots
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}cargo xtask snap
+      - name: Grid
+        run: |
+          cargo xtask grid-lint
+          cargo xtask check-layout
+      - name: Package
+        run: cargo xtask build
+      - name: Find the snapshots
+        if: always()
+        id: shots
+        shell: bash
+        run: echo "dir=$(cargo xtask snap-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapshots-${{ matrix.os }}
+          path: ${{ steps.shots.outputs.dir }}

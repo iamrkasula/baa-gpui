@@ -77,19 +77,24 @@ Ask the user before changing their settings.
 ## MCP registration
 
 Only when the user wants MCP (Claude Desktop, or one prompt per tool).
-Always the full path to the binary inside the app: MCP clients do not read
-the shell's `PATH`.
+Always the full path to the CLI: MCP clients do not read the shell's
+`PATH`. The CLI's place on each platform is in SKILL.md, step 4.
 
 ```bash
-claude mcp add --scope user <cli> -- ~/Applications/<App>.app/Contents/MacOS/<App> mcp
+# macOS
+claude mcp add --scope user <cli> -- ~/Applications/<App>.app/Contents/MacOS/agent-cli mcp
+# Linux
+claude mcp add --scope user <cli> -- ~/.local/bin/<cli> mcp
+# Windows (PowerShell)
+claude mcp add --scope user <cli> -- "$env:LOCALAPPDATA\Programs\<App>\bin\<cli>.exe" mcp
 claude mcp list            # shows <cli> as connected
-codex mcp add <cli> -- ~/Applications/<App>.app/Contents/MacOS/<App> mcp
+codex mcp add <cli> -- <the same path> mcp
 ```
 
 Claude Desktop, in `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
-{ "mcpServers": { "<cli>": { "command": "/Users/<you>/Applications/<App>.app/Contents/MacOS/<App>", "args": ["mcp"] } } }
+{ "mcpServers": { "<cli>": { "command": "/Users/<you>/Applications/<App>.app/Contents/MacOS/agent-cli", "args": ["mcp"] } } }
 ```
 
 Restart Claude Desktop after editing. Its logs are in

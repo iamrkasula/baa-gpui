@@ -19,7 +19,7 @@ reproduce -> measure (release build) -> find the line -> fix -> measure again ->
 ```
 
 1. **Reproduce.** Write the exact steps as a driver script
-   (`tools/drive.sh`, `test-gpui-app` skill), or add a probe to the self-test
+   (`cargo xtask drive`, `test-gpui-app` skill), or add a probe to the self-test
    that runs the slow action and prints the time of each step.
 2. **Measure the release build.** Debug Rust is 3 to 30 times slower and
    points at the wrong code. Add `debug = "line-tables-only"` to

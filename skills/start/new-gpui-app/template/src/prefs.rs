@@ -1,5 +1,5 @@
 //! Small settings, saved as JSON next to the database:
-//! ~/Library/Application Support/__APP_NAME__/prefs.json
+//! <app data folder>/prefs.json (see store::support_dir)
 //! Test and snapshot runs (APP_STORE set) read the defaults and never write.
 use serde::{Deserialize, Serialize};
 

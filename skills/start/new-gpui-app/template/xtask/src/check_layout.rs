@@ -1,5 +1,6 @@
-//! Checks the layout files that tools/snap.sh writes next to each PNG.
-//! Usage: cargo run -q --bin check-layout -- [--unit 4] /tmp/__APP_NAME__-shots/*-layout.json
+//! `cargo xtask check-layout [--unit 4] [files]`: checks the layout files that
+//! `cargo xtask snap` writes next to each PNG. No files: every *-layout.json in
+//! the snapshot folder.
 //! --unit sets the grid step for rules 2 and 5. A design kit measured from
 //! another app keeps that app's numbers: pass its step, or 0.5 to check only
 //! edges, insets, and overlaps.
@@ -56,14 +57,23 @@ fn on_grid(value: f64, step: f64, within: f64) -> bool {
     rest.abs() < within || (rest.abs() - step).abs() < within
 }
 
-fn main() {
-    let mut paths: Vec<String> = std::env::args().skip(1).collect();
+pub fn run(args: &[String]) -> anyhow::Result<i32> {
+    let mut paths: Vec<String> = args.to_vec();
     let mut unit = 4.0;
     if let Some(index) = paths.iter().position(|arg| arg == "--unit")
         && let Some(value) = paths.get(index + 1).and_then(|value| value.parse().ok())
     {
         unit = value;
         paths.drain(index..=index + 1);
+    }
+    if paths.is_empty() {
+        let shots = crate::snap::shots_dir();
+        let mut found: Vec<String> = std::fs::read_dir(&shots)
+            .map(|entries| entries.flatten().map(|entry| entry.path().display().to_string()).filter(|path| path.ends_with("-layout.json")).collect())
+            .unwrap_or_default();
+        found.sort();
+        anyhow::ensure!(!found.is_empty(), "no layout files in {}: run `cargo xtask snap` first", shots.display());
+        paths = found;
     }
 
     let mut failed = 0;
@@ -189,5 +199,5 @@ fn main() {
             }
         }
     }
-    std::process::exit(if failed == 0 { 0 } else { 1 });
+    Ok(if failed == 0 { 0 } else { 1 })
 }

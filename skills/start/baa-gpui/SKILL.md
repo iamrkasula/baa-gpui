@@ -1,17 +1,17 @@
 ---
-name: bama-gpui
-description: Build any Mac app in Rust with GPUI. Start here to pick the next skill for a native macOS app built on GPUI and GPUI Kit.
+name: baa-gpui
+description: Build any desktop app in Rust with GPUI, for macOS, Windows, and Linux. Start here to pick the next skill for an app built on GPUI and GPUI Kit.
 disable-model-invocation: true
 ---
 
-# Build any Mac app with Rust and GPUI
+# Build any app with Rust and GPUI
 
 Find where the user is on the path below, then call the Skill tool with the
 skill for that step. One skill per call.
 
 ```text
 idea -> research -> clone (optional) -> app-brief -> user-stories -> new-gpui-app
-     -> mac-design + design-system + app-icon -> improve-loop (ux, code, design, verify, commit) -> repeat
+     -> desktop-design + mac-design + design-system + app-icon -> improve-loop (ux, code, design, verify, commit) -> repeat
 ```
 
 Pick the app's name first (app-brief, step 1) and create
@@ -34,7 +34,7 @@ view, and the real icon in every snapshot.
 | --- | --- |
 | Start a new project | `new-gpui-app` |
 | Write or fix Rust and GPUI code: entities, render, actions, async, borrow errors | `rust-gpui` |
-| Hook into macOS: hotkeys, menu bar, windows, screen capture, URL schemes | `os-integrations` |
+| Hook into the OS: hotkeys, menu bar or tray, windows, screen capture, URL schemes | `os-integrations` |
 | Make it fast: dropped frames, slow lists, big queries, memory | `performance` |
 | Let Claude Code, Codex, or scripts drive the app: a CLI, an MCP server | `agent-cli` |
 | Refactor, clean up, or check the code as it grows | `improve-architecture` |
@@ -44,6 +44,7 @@ view, and the real icon in every snapshot.
 | The user wants to | Skill |
 | --- | --- |
 | Decide how a feature works and what it says: names, flow, modals, accessibility | `ux-design` |
+| Make it feel right on Windows and Linux too: menus, keys, dialogs, words | `desktop-design` |
 | Make it look and feel like a Mac app | `mac-design` |
 | An accent or brand color, a color picker, tokens | `design-system` |
 | Their own parts and feel, not GPUI Kit's: buttons, rows, sidebar, icons | `design-kit` |
@@ -55,7 +56,7 @@ view, and the real icon in every snapshot.
 
 | The user wants to | Skill |
 | --- | --- |
-| Build it and look at every page | `build-and-verify` |
+| Build it, look at every page, check CI on every platform, or package it | `build-and-verify` |
 | Tests, a self-test, or an agent that drives the running app | `test-gpui-app` |
 | Work through the backlog on its own | `improve-loop` |
 

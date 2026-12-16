@@ -120,7 +120,7 @@ pub fn model(cx: &App) -> Entity<AppModel> {
 
 /// Opens the database and the main window. `main.rs` calls this.
 pub fn run() {
-    // tools/snap.sh asks which pages and Settings tabs to capture.
+    // cargo xtask snap asks which pages and Settings tabs to capture.
     if std::env::args().any(|arg| arg == "--pages") {
         for page in Page::ALL {
             println!("page\t{}\t{}\tsidebar", page.id(), page.title());
@@ -148,7 +148,7 @@ pub fn run() {
         bind_keys(cx);
         set_menus(cx);
         ui::main_window::open(cx);
-        // Quit when the last window closes, like a single-window Mac app.
+        // Quit when the last window closes: a single-window app on every platform.
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
@@ -162,18 +162,31 @@ pub fn run() {
     });
 }
 
+/// A shortcut with the primary modifier: `shortcut!("n")` is "cmd-n" on
+/// macOS and "ctrl-n" on Windows and Linux.
+#[macro_export]
+macro_rules! shortcut {
+    ($key:literal) => {
+        if cfg!(target_os = "macos") { concat!("cmd-", $key) } else { concat!("ctrl-", $key) }
+    };
+}
+
 /// Every action has a key binding and a menu item.
-/// `cmd` is Command. For Windows and Linux builds, bind `ctrl` too.
+/// Where the platforms disagree (delete), bind each one's own key.
 pub fn bind_keys(cx: &mut App) {
     cx.bind_keys([
-        KeyBinding::new("cmd-q", Quit, None),
-        KeyBinding::new("cmd-n", NewItem, None),
-        KeyBinding::new("cmd-backspace", DeleteItem, None),
-        KeyBinding::new("cmd-d", ToggleStar, None),
-        KeyBinding::new("cmd-,", OpenSettings, None),
-        KeyBinding::new("cmd-1", ShowAll, None),
-        KeyBinding::new("cmd-2", ShowStarred, None),
+        KeyBinding::new(shortcut!("q"), Quit, None),
+        KeyBinding::new(shortcut!("n"), NewItem, None),
+        KeyBinding::new(shortcut!("d"), ToggleStar, None),
+        KeyBinding::new(shortcut!(","), OpenSettings, None),
+        KeyBinding::new(shortcut!("1"), ShowAll, None),
+        KeyBinding::new(shortcut!("2"), ShowStarred, None),
     ]);
+    // Delete the selected item: Command-Delete on the Mac, the Delete key elsewhere.
+    #[cfg(target_os = "macos")]
+    cx.bind_keys([KeyBinding::new("cmd-backspace", DeleteItem, None)]);
+    #[cfg(not(target_os = "macos"))]
+    cx.bind_keys([KeyBinding::new("delete", DeleteItem, None)]);
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.on_action(|_: &NewItem, cx| model(cx).update(cx, |model, cx| model.add_item("", cx)));
     cx.on_action(|_: &DeleteItem, cx| {
@@ -195,16 +208,30 @@ pub fn bind_keys(cx: &mut App) {
     cx.on_action(|_: &OpenSettings, cx| ui::settings_window::open(cx));
 }
 
+/// The menus. macOS shows them in the menu bar, with the app menu first.
+/// Windows and Linux have no global menu bar: the main window draws these
+/// menus in its title bar (`AppMenuBar`), with Settings and Quit under File.
 fn set_menus(cx: &mut App) {
-    cx.set_menus([
-        Menu::new(store::APP_NAME).items([
-            MenuItem::action("Settings…", OpenSettings),
-            MenuItem::separator(),
-            MenuItem::os_submenu("Services", SystemMenuType::Services),
-            MenuItem::separator(),
-            MenuItem::action(format!("Quit {}", store::APP_NAME), Quit),
-        ]),
-        Menu::new("File").items([MenuItem::action("New Item", NewItem)]),
+    let mut menus = Vec::new();
+    #[cfg(target_os = "macos")]
+    menus.push(Menu::new(store::APP_NAME).items([
+        MenuItem::action("Settings…", OpenSettings),
+        MenuItem::separator(),
+        MenuItem::os_submenu("Services", SystemMenuType::Services),
+        MenuItem::separator(),
+        MenuItem::action(format!("Quit {}", store::APP_NAME), Quit),
+    ]));
+    #[cfg(target_os = "macos")]
+    menus.push(Menu::new("File").items([MenuItem::action("New Item", NewItem)]));
+    #[cfg(not(target_os = "macos"))]
+    menus.push(Menu::new("File").items([
+        MenuItem::action("New Item", NewItem),
+        MenuItem::separator(),
+        MenuItem::action("Settings", OpenSettings),
+        MenuItem::separator(),
+        MenuItem::action(if cfg!(windows) { "Exit" } else { "Quit" }, Quit),
+    ]));
+    menus.extend([
         Menu::new("Item").items([
             MenuItem::action("Star", ToggleStar),
             MenuItem::separator(),
@@ -215,4 +242,8 @@ fn set_menus(cx: &mut App) {
             MenuItem::action("Starred", ShowStarred),
         ]),
     ]);
+    cx.set_menus(menus);
+    // The title bar's AppMenuBar (Windows, Linux) reads the menus from here.
+    let owned = cx.get_menus().unwrap_or_default();
+    gpui_kit::component::GlobalState::global_mut(cx).set_app_menus(owned);
 }

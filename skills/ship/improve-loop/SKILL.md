@@ -35,7 +35,7 @@ migration step (`user_version`) with a default, so existing files keep loading.
 Follow the `rust-gpui` and `mac-design` skills, the story's `UX:`
 block, and `design/DESIGN-SYSTEM.md` if the app has one. System hooks follow
 `os-integrations`. Keep each view file under about 300 lines.
-Put new pages in the `Page` enum (and `--pages`) so `tools/snap.sh` visits them.
+Put new pages in the `Page` enum (and `--pages`) so `cargo xtask snap` visits them.
 
 ## 4. Build and snapshot
 
@@ -93,7 +93,7 @@ At the end of the loop, report to the user:
 - Anything the user should try by hand (shortcuts, drag and drop).
 - The next story in line.
 
-Then `./build.sh --open` so the user can try the new build.
+Then `cargo xtask build --open` so the user can try the new build.
 
 ## Milestone check-in
 

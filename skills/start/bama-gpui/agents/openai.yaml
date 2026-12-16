@@ -1,5 +1,0 @@
-interface:
-  display_name: "Build Any Mac App with GPUI"
-  short_description: "Pick the next step for a Rust and GPUI Mac app"
-policy:
-  allow_implicit_invocation: false

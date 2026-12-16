@@ -1,17 +1,19 @@
 {
-  "name": "bama-gpui",
+  "name": "baa-gpui",
   "owner": {
-    "name": "bama-gpui contributors"
+    "name": "baa-gpui contributors"
   },
-  "description": "Build any Mac app in Rust. Agent skills for native macOS apps with GPUI and GPUI Kit.",
+  "description": "Build any desktop app in Rust. Agent skills for native macOS, Windows, and Linux apps with GPUI and GPUI Kit.",
   "plugins": [
     {
-      "name": "bama-gpui",
+      "name": "baa-gpui",
       "source": "./",
-      "description": "Build any Mac app in Rust: skills to research, clone, plan, scaffold, design, integrate, optimize, test, and ship native macOS apps with GPUI and GPUI Kit.",
+      "description": "Build any desktop app in Rust: skills to research, clone, plan, scaffold, design, integrate, optimize, test, and ship native apps for macOS, Windows, and Linux with GPUI and GPUI Kit.",
       "category": "development",
       "keywords": [
         "macos",
+        "linux",
+        "windows",
         "rust",
         "gpui",
         "gpui-kit",

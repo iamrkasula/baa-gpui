@@ -13,7 +13,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::StyledExt as _;
 use gpui_kit::*;
 
-/// The Settings tabs. tools/snap.sh walks through every case.
+/// The Settings tabs. cargo xtask snap walks through every case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SettingsTab {
     General,

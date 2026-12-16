@@ -1,6 +1,6 @@
 //! One accent color in three shades. Everything else is gpui-component's
 //! light and dark theme. People pick the accent in Settings > Appearance.
-//! Light and dark mode follow the Mac: there is no app-specific mode setting.
+//! Light and dark mode follow the system: there is no app-specific mode setting.
 //!   APP_ACCENT=mint __APP_NAME__     run with another accent, to compare
 use crate::app::{AppModel, model};
 use gpui_kit::component::{ActiveTheme as _, Theme};
@@ -82,6 +82,14 @@ impl Accent {
 }
 
 /// The Mac's accent number from System Settings, or None for Multicolor.
+/// Windows and Linux: None, so "system" shows the brand color or blue.
+#[cfg(not(target_os = "macos"))]
+fn mac_accent() -> Option<i64> {
+    None
+}
+
+/// The Mac's accent number from System Settings, or None for Multicolor.
+#[cfg(target_os = "macos")]
 fn mac_accent() -> Option<i64> {
     let output = std::process::Command::new("/usr/bin/defaults")
         .args(["read", "-g", "AppleAccentColor"])

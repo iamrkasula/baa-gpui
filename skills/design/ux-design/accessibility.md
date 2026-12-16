@@ -17,7 +17,7 @@ plain `div`s you build appear in it only with an id and a `role`.
 
 ## Run the audit
 
-1. Build and open the app: `./build.sh --open`.
+1. Build and open the app: `cargo xtask build --open`.
 2. Open Accessibility Inspector: `open -a "Accessibility Inspector"` (it
    ships with Xcode). Pick the app as the target, open the Audit tab, and
    run the audit on each new view. Elements without a role do not show up

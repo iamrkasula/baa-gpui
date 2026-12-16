@@ -1,0 +1,4 @@
+# `cargo xtask <command>` runs the project tools in xtask/ on macOS, Windows,
+# and Linux alike. `cargo xtask` with no command lists them.
+[alias]
+xtask = "run -q --package xtask --"
